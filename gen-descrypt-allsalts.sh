@@ -10,15 +10,15 @@ if [ -z "$1" ]; then
     echo "- Usage: $0 [plaintext]"
     exit 1
 else
-    PLAINTEXT=$(echo $* | cut -b1-8)
+    PLAINTEXT=$(echo "$@" | cut -b1-8)
     >&2 echo "- Processing plaintext: \"${PLAINTEXT}\""
 fi
 
 #-----------------------------------------------------------------------------
 # If we have mdxfind, use it
-if [ ! -z "${MDXFIND}" -a -x "${MDXFIND}" ]; then
+if [ -n "${MDXFIND}" ] && [ -x "${MDXFIND}" ]; then
 
-    echo -n ${PLAINTEXT} | mdxfind -h '^DESCRYPT$' -z -f /dev/null stdin 2>/dev/null | egrep '^DESCRYPT' | cut -d\  -f2 | cut -d: -f1
+    echo -n "${PLAINTEXT}" | mdxfind -h '^DESCRYPT$' -z -f /dev/null stdin 2>/dev/null | grep -E '^DESCRYPT .............:'  | cut -d\  -f2 | cut -d: -f1
 
 else
     echo "--- mdxfind not found - falling back to slower generation with openssl"
@@ -27,7 +27,7 @@ else
     # If we don't have mdxfind, use openssl
     for salt1 in ${SALTCHARS}; do
         for salt2 in ${SALTCHARS}; do
-            echo -n ${PLAINTEXT} | openssl passwd -stdin -salt ${salt1}${salt2}
+            echo -n "${PLAINTEXT}" | openssl passwd -stdin -salt "${salt1}${salt2}"
         done
     done
 fi
